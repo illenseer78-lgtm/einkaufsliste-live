@@ -1,0 +1,1079 @@
+<!DOCTYPE html>
+<html lang="de">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🛒 Familien-Liste (Live)</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            padding: 20px;
+            color: #fff;
+        }
+
+        .container {
+            max-width: 500px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 30px 20px;
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .header h1 {
+            font-size: 2.2rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #00d9ff, #00ff88);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            color: rgba(255, 255, 255, 0.6);
+            font-size: 0.9rem;
+        }
+
+        .connection-status {
+            font-size: 0.8rem;
+            margin-top: 10px;
+            padding: 6px 14px;
+            border-radius: 20px;
+            background: rgba(0, 0, 0, 0.3);
+            display: inline-block;
+        }
+
+        .status-dot {
+            display: inline-block;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: #ff5252;
+            margin-right: 8px;
+        }
+
+        .status-dot.online {
+            background: #00ff88;
+            box-shadow: 0 0 10px #00ff88;
+        }
+
+        .status-dot.error {
+            background: #ff5252;
+            animation: blink 1s infinite;
+        }
+
+        @keyframes blink {
+
+            0%,
+            100% {
+                opacity: 1;
+            }
+
+            50% {
+                opacity: 0.3;
+            }
+        }
+
+        .error-box {
+            background: rgba(255, 82, 82, 0.2);
+            border: 1px solid #ff5252;
+            border-radius: 12px;
+            padding: 15px;
+            margin-bottom: 20px;
+            font-size: 0.85rem;
+            display: none;
+        }
+
+        .error-box.show {
+            display: block;
+        }
+
+        .error-box h3 {
+            color: #ff5252;
+            margin-bottom: 10px;
+        }
+
+        .error-box code {
+            background: rgba(0, 0, 0, 0.3);
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 0.8rem;
+        }
+
+        .input-section {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 25px;
+        }
+
+        .input-wrapper {
+            flex: 1;
+        }
+
+        #itemInput {
+            width: 100%;
+            padding: 16px 20px;
+            font-size: 1rem;
+            border: none;
+            border-radius: 15px;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            color: #fff;
+            outline: none;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+        }
+
+        #itemInput::placeholder {
+            color: rgba(255, 255, 255, 0.4);
+        }
+
+        #itemInput:focus {
+            border-color: #00d9ff;
+            background: rgba(255, 255, 255, 0.15);
+            box-shadow: 0 0 20px rgba(0, 217, 255, 0.2);
+        }
+
+        .add-btn {
+            padding: 16px 25px;
+            font-size: 1.2rem;
+            border: none;
+            border-radius: 15px;
+            background: linear-gradient(135deg, #00d9ff, #00ff88);
+            color: #1a1a2e;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .add-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 10px 30px rgba(0, 217, 255, 0.3);
+        }
+
+        .categories {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .category-btn {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 25px;
+            background: rgba(255, 255, 255, 0.1);
+            color: rgba(255, 255, 255, 0.7);
+            cursor: pointer;
+            font-size: 0.85rem;
+            transition: all 0.3s ease;
+        }
+
+        .category-btn:hover,
+        .category-btn.active {
+            background: linear-gradient(135deg, #00d9ff, #00ff88);
+            color: #1a1a2e;
+        }
+
+        .shopping-list {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            min-height: 300px;
+        }
+
+        .list-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .list-header h2 {
+            font-size: 1.2rem;
+            font-weight: 500;
+        }
+
+        .item-count {
+            background: linear-gradient(135deg, #00d9ff, #00ff88);
+            color: #1a1a2e;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        .items-container {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .item {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 15px 20px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+            transition: all 0.3s ease;
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(-20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .item:hover {
+            background: rgba(255, 255, 255, 0.1);
+            transform: translateX(5px);
+        }
+
+        .item.completed {
+            opacity: 0.5;
+        }
+
+        .item.completed .item-text {
+            text-decoration: line-through;
+            color: rgba(255, 255, 255, 0.4);
+        }
+
+        .checkbox {
+            width: 24px;
+            height: 24px;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+            flex-shrink: 0;
+        }
+
+        .checkbox:hover {
+            border-color: #00ff88;
+        }
+
+        .checkbox.checked {
+            background: linear-gradient(135deg, #00d9ff, #00ff88);
+            border-color: transparent;
+        }
+
+        .checkbox.checked::after {
+            content: '✓';
+            color: #1a1a2e;
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        .item-text {
+            flex: 1;
+            font-size: 1rem;
+        }
+
+        .item-category {
+            font-size: 0.75rem;
+            padding: 4px 10px;
+            border-radius: 15px;
+            background: rgba(255, 255, 255, 0.1);
+            color: rgba(255, 255, 255, 0.6);
+        }
+
+        .delete-btn {
+            width: 32px;
+            height: 32px;
+            border: none;
+            border-radius: 50%;
+            background: rgba(255, 82, 82, 0.2);
+            color: #ff5252;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .delete-btn:hover {
+            background: #ff5252;
+            color: #fff;
+            transform: scale(1.1);
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 50px 20px;
+            color: rgba(255, 255, 255, 0.4);
+        }
+
+        .empty-state .icon {
+            font-size: 4rem;
+            margin-bottom: 20px;
+        }
+
+        .list-switcher {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .list-tabs {
+            display: flex;
+            gap: 8px;
+            flex: 1;
+            flex-wrap: wrap;
+        }
+
+        .list-tab {
+            padding: 10px 18px;
+            border: none;
+            border-radius: 25px;
+            background: rgba(255, 255, 255, 0.1);
+            color: rgba(255, 255, 255, 0.7);
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .list-tab:hover {
+            background: rgba(255, 255, 255, 0.15);
+            transform: translateY(-2px);
+        }
+
+        .list-tab.active {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        .list-tab .delete-list {
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 12px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s ease;
+            opacity: 0;
+        }
+
+        .list-tab:hover .delete-list {
+            opacity: 1;
+        }
+
+        .list-tab .delete-list:hover {
+            background: #ff5252;
+            color: white;
+        }
+
+        .new-list-btn {
+            width: 40px;
+            height: 40px;
+            border: 2px dashed rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            background: transparent;
+            color: rgba(255, 255, 255, 0.5);
+            font-size: 1.2rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .new-list-btn:hover {
+            border-color: #00d9ff;
+            color: #00d9ff;
+            transform: rotate(90deg);
+        }
+
+        .stats {
+            display: flex;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .stat-card {
+            flex: 1;
+            padding: 15px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 1.5rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #00d9ff, #00ff88);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .stat-label {
+            font-size: 0.75rem;
+            color: rgba(255, 255, 255, 0.5);
+            margin-top: 5px;
+        }
+
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(5px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 2000;
+            padding: 20px;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+
+            to {
+                opacity: 1;
+            }
+        }
+
+        .modal-content {
+            background: linear-gradient(135deg, #1a1a2e, #16213e);
+            border-radius: 25px;
+            padding: 30px;
+            max-width: 400px;
+            width: 100%;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+        }
+
+        .modal-content h2 {
+            font-size: 1.3rem;
+            margin-bottom: 20px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .list-name-input {
+            width: 100%;
+            padding: 14px 18px;
+            border: none;
+            border-radius: 12px;
+            background: rgba(255, 255, 255, 0.1);
+            color: #fff;
+            font-size: 1rem;
+            outline: none;
+            margin-bottom: 15px;
+            border: 2px solid transparent;
+        }
+
+        .list-name-input:focus {
+            border-color: #667eea;
+        }
+
+        .list-name-input::placeholder {
+            color: rgba(255, 255, 255, 0.4);
+        }
+
+        .list-icons {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            justify-content: center;
+            margin-bottom: 20px;
+        }
+
+        .icon-option {
+            width: 50px;
+            height: 50px;
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            background: rgba(255, 255, 255, 0.05);
+            font-size: 1.5rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .icon-option:hover {
+            border-color: rgba(255, 255, 255, 0.3);
+            transform: scale(1.1);
+        }
+
+        .modal-buttons {
+            display: flex;
+            gap: 10px;
+        }
+
+        .modal-buttons button {
+            flex: 1;
+            padding: 14px;
+            border: none;
+            border-radius: 12px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .cancel-btn {
+            background: rgba(255, 255, 255, 0.1);
+            color: rgba(255, 255, 255, 0.7);
+        }
+
+        .create-btn {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            background: linear-gradient(135deg, #00d9ff, #00ff88);
+            color: #1a1a2e;
+            padding: 15px 30px;
+            border-radius: 50px;
+            font-weight: 600;
+            box-shadow: 0 10px 40px rgba(0, 217, 255, 0.3);
+            opacity: 0;
+            transition: all 0.3s ease;
+            z-index: 3000;
+        }
+
+        .toast.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+
+        .clear-btn {
+            width: 100%;
+            margin-top: 15px;
+            padding: 12px;
+            border: 2px dashed rgba(255, 82, 82, 0.3);
+            border-radius: 12px;
+            background: transparent;
+            color: rgba(255, 82, 82, 0.7);
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .clear-btn:hover {
+            background: rgba(255, 82, 82, 0.1);
+            border-color: #ff5252;
+            color: #ff5252;
+        }
+
+        @media (max-width: 500px) {
+            .header h1 {
+                font-size: 1.8rem;
+            }
+
+            .input-section {
+                flex-direction: column;
+            }
+
+            .add-btn {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <header class="header">
+            <h1 id="listTitle">🛒 Familien-Liste</h1>
+            <p>Echtzeit-Sync für die ganze Familie</p>
+            <div class="connection-status">
+                <span class="status-dot" id="statusDot"></span>
+                <span id="statusText">Verbinde...</span>
+            </div>
+        </header>
+
+        <div class="error-box" id="errorBox">
+            <h3>⚠️ Firebase Fehler</h3>
+            <p id="errorText"></p>
+        </div>
+
+        <div class="list-switcher">
+            <div class="list-tabs" id="listTabs"></div>
+            <button class="new-list-btn" onclick="openNewListModal()" title="Neue Liste erstellen">+</button>
+        </div>
+
+        <div class="input-section">
+            <div class="input-wrapper">
+                <input type="text" id="itemInput" placeholder="Artikel hinzufügen..." autocomplete="off">
+            </div>
+            <button class="add-btn" onclick="addItem()">+</button>
+        </div>
+
+        <div class="categories">
+            <button class="category-btn active" data-category="alle">🏷️ Alle</button>
+            <button class="category-btn" data-category="obst">🍎 Obst</button>
+            <button class="category-btn" data-category="gemüse">🥦 Gemüse</button>
+            <button class="category-btn" data-category="milch">🥛 Milch</button>
+            <button class="category-btn" data-category="fleisch">🥩 Fleisch</button>
+            <button class="category-btn" data-category="sonstiges">📦 Sonstiges</button>
+        </div>
+
+        <div class="shopping-list">
+            <div class="list-header">
+                <h2>Meine Liste</h2>
+                <span class="item-count" id="itemCount">0 Artikel</span>
+            </div>
+            <div class="items-container" id="itemsContainer">
+                <div class="empty-state">
+                    <div class="icon">⌛</div>
+                    <p>Verbinde mit Firebase...</p>
+                </div>
+            </div>
+            <button class="clear-btn" id="clearBtn" onclick="clearCompleted()" style="display: none;">🗑️ Erledigte
+                entfernen</button>
+        </div>
+
+        <div class="stats">
+            <div class="stat-card">
+                <div class="stat-number" id="totalItems">0</div>
+                <div class="stat-label">Gesamt</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="completedItems">0</div>
+                <div class="stat-label">Erledigt</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="remainingItems">0</div>
+                <div class="stat-label">Offen</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="toast" id="toast"></div>
+
+    <div class="modal-overlay" id="newListModal">
+        <div class="modal-content">
+            <h2>📝 Neue Liste erstellen</h2>
+            <p style="font-size: 0.85rem; color: rgba(255,255,255,0.5); margin-bottom: 15px;">Wähle ein Icon:</p>
+            <div class="list-icons" id="listIcons">
+                <button class="icon-option" data-icon="🛒" data-name="Einkauf"
+                    onclick="quickCreateList('🛒', 'Einkauf')">🛒</button>
+                <button class="icon-option" data-icon="✈️" data-name="Urlaub"
+                    onclick="quickCreateList('✈️', 'Urlaub')">✈️</button>
+                <button class="icon-option" data-icon="🏠" data-name="Haus"
+                    onclick="quickCreateList('🏠', 'Haus')">🏠</button>
+                <button class="icon-option" data-icon="🎁" data-name="Geschenke"
+                    onclick="quickCreateList('🎁', 'Geschenke')">🎁</button>
+                <button class="icon-option" data-icon="💼" data-name="Arbeit"
+                    onclick="quickCreateList('💼', 'Arbeit')">💼</button>
+                <button class="icon-option" data-icon="🎉" data-name="Party"
+                    onclick="quickCreateList('🎉', 'Party')">🎉</button>
+                <button class="icon-option" data-icon="🧹" data-name="Putzen"
+                    onclick="quickCreateList('🧹', 'Putzen')">🧹</button>
+                <button class="icon-option" data-icon="🍳" data-name="Rezepte"
+                    onclick="quickCreateList('🍳', 'Rezepte')">🍳</button>
+            </div>
+            <p style="font-size: 0.85rem; color: rgba(255,255,255,0.5); margin-bottom: 10px;">Oder eigener Name:</p>
+            <input type="text" class="list-name-input" id="newListName" placeholder="Name eingeben...">
+            <div class="modal-buttons">
+                <button class="cancel-btn" onclick="closeNewListModal()">Abbrechen</button>
+                <button class="create-btn" onclick="createCustomList()">Erstellen</button>
+            </div>
+        </div>
+    </div>
+
+    <script type="module">
+        // Firebase Imports
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+        import { getDatabase, ref, set, push, onValue, remove, update } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
+
+        // ==========================================
+        // FIREBASE KONFIGURATION
+        // ==========================================
+        const firebaseConfig = {
+            apiKey: "AIzaSyC1A_3LCK9ZKC-k588_4Sffu6x9ozorGZc",
+            authDomain: "familieneinkauf-f668f.firebaseapp.com",
+            databaseURL: "https://familieneinkauf-f668f-default-rtdb.europe-west1.firebasedatabase.app",
+            projectId: "familieneinkauf-f668f",
+            storageBucket: "familieneinkauf-f668f.firebasestorage.app",
+            messagingSenderId: "834353051618",
+            appId: "1:834353051618:web:8c882eddff09e9efe0abbb"
+        };
+
+        let app, db;
+        
+        try {
+            app = initializeApp(firebaseConfig);
+            db = getDatabase(app);
+            console.log("✅ Firebase initialisiert");
+        } catch (error) {
+            showError("Firebase konnte nicht initialisiert werden: " + error.message);
+        }
+
+        // Globale Variablen
+        let currentListId = localStorage.getItem('currentListId') || null;
+        let allListsData = {}; 
+        let currentCategory = 'alle';
+
+        // Error anzeigen
+        function showError(message) {
+            const errorBox = document.getElementById('errorBox');
+            const errorText = document.getElementById('errorText');
+            const statusDot = document.getElementById('statusDot');
+            const statusText = document.getElementById('statusText');
+            
+            errorBox.classList.add('show');
+            errorText.innerHTML = message;
+            statusDot.classList.add('error');
+            statusText.textContent = "❌ Fehler";
+            
+            console.error("Firebase Error:", message);
+        }
+
+        // ==========================================
+        // VERBINDUNGSSTATUS
+        // ==========================================
+        try {
+            const connectedRef = ref(db, ".info/connected");
+            onValue(connectedRef, (snap) => {
+                const statusDot = document.getElementById('statusDot');
+                const statusText = document.getElementById('statusText');
+                const errorBox = document.getElementById('errorBox');
+                
+                if (snap.val() === true) {
+                    statusDot.classList.add('online');
+                    statusDot.classList.remove('error');
+                    statusText.textContent = "🟢 Online & Live";
+                    errorBox.classList.remove('show');
+                } else {
+                    statusDot.classList.remove('online');
+                    statusText.textContent = "⚪ Offline";
+                }
+            }, (error) => {
+                showError("Verbindungsfehler: " + error.message + "<br><br>Bitte prüfe die <strong>Firebase Database Rules</strong>!");
+            });
+        } catch (error) {
+            showError("Fehler beim Verbindungstest: " + error.message);
+        }
+
+        // ==========================================
+        // ECHTZEIT-LISTENER
+        // ==========================================
+        try {
+            const listsRef = ref(db, 'lists');
+            onValue(listsRef, (snapshot) => {
+                const data = snapshot.val();
+                
+                if (!data) {
+                    // Erste Liste erstellen
+                    const newListRef = push(listsRef);
+                    set(newListRef, {
+                        name: 'Einkaufsliste',
+                        icon: '🛒',
+                        createdAt: Date.now()
+                    }).catch(err => showError("Kann Liste nicht erstellen: " + err.message));
+                    currentListId = newListRef.key;
+                    localStorage.setItem('currentListId', currentListId);
+                    return;
+                }
+
+                allListsData = data;
+                
+                if (!currentListId || !allListsData[currentListId]) {
+                    currentListId = Object.keys(allListsData)[0];
+                    localStorage.setItem('currentListId', currentListId);
+                }
+
+                renderListTabs();
+                renderItems();
+            }, (error) => {
+                showError("Datenbankfehler: " + error.message + "<br><br>⚠️ <strong>Lösung:</strong> Gehe zu Firebase Console → Realtime Database → Rules und setze:<br><code>{\"rules\": {\".read\": true, \".write\": true}}</code>");
+            });
+        } catch (error) {
+            showError("Listener-Fehler: " + error.message);
+        }
+
+        // ==========================================
+        // UI FUNKTIONEN (global verfügbar)
+        // ==========================================
+        window.renderListTabs = function() {
+            const tabsContainer = document.getElementById('listTabs');
+            tabsContainer.innerHTML = '';
+
+            Object.entries(allListsData).forEach(([id, list]) => {
+                const btn = document.createElement('button');
+                btn.className = `list-tab ${id === currentListId ? 'active' : ''}`;
+                btn.innerHTML = `${list.icon} ${list.name}`;
+                btn.onclick = () => switchList(id);
+
+                if (Object.keys(allListsData).length > 1) {
+                    const delSpan = document.createElement('span');
+                    delSpan.className = 'delete-list';
+                    delSpan.textContent = '×';
+                    delSpan.onclick = (e) => { e.stopPropagation(); deleteList(id); };
+                    btn.appendChild(delSpan);
+                }
+                
+                tabsContainer.appendChild(btn);
+            });
+
+            const currentList = allListsData[currentListId];
+            if (currentList) {
+                document.getElementById('listTitle').textContent = `${currentList.icon} ${currentList.name}`;
+            }
+        };
+
+        window.switchList = function(id) {
+            currentListId = id;
+            localStorage.setItem('currentListId', id);
+            currentCategory = 'alle';
+            document.querySelectorAll('.category-btn').forEach(btn => {
+                btn.classList.toggle('active', btn.dataset.category === 'alle');
+            });
+            renderListTabs();
+            renderItems();
+        };
+
+        window.renderItems = function() {
+            const container = document.getElementById('itemsContainer');
+            const clearBtn = document.getElementById('clearBtn');
+            const currentList = allListsData[currentListId];
+            
+            if (!currentList || !currentList.items) {
+                updateStats(0, 0);
+                clearBtn.style.display = 'none';
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <div class="icon">🛍️</div>
+                        <p>Liste ist leer - füge Artikel hinzu!</p>
+                    </div>`;
+                return;
+            }
+
+            const itemsArray = Object.entries(currentList.items).map(([key, value]) => ({ id: key, ...value }));
+            itemsArray.sort((a, b) => (a.completed === b.completed) ? 0 : a.completed ? 1 : -1);
+
+            const filteredItems = currentCategory === 'alle' 
+                ? itemsArray 
+                : itemsArray.filter(i => i.category === currentCategory);
+
+            clearBtn.style.display = itemsArray.some(i => i.completed) ? 'block' : 'none';
+
+            if (filteredItems.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <div class="icon">🔍</div>
+                        <p>Keine Artikel in dieser Kategorie</p>
+                    </div>`;
+            } else {
+                container.innerHTML = filteredItems.map(item => `
+                    <div class="item ${item.completed ? 'completed' : ''}">
+                        <div class="checkbox ${item.completed ? 'checked' : ''}" onclick="toggleItem('${item.id}')"></div>
+                        <span class="item-text">${escapeHtml(item.text)}</span>
+                        <span class="item-category">${getCategoryEmoji(item.category)} ${item.category}</span>
+                        <button class="delete-btn" onclick="deleteItem('${item.id}')">×</button>
+                    </div>
+                `).join('');
+            }
+
+            updateStats(itemsArray.length, itemsArray.filter(i => i.completed).length);
+        };
+
+        window.addItem = function() {
+            const input = document.getElementById('itemInput');
+            const text = input.value.trim();
+            if (!text || !currentListId) return;
+
+            const category = detectCategory(text);
+            const itemsRef = ref(db, `lists/${currentListId}/items`);
+            push(itemsRef, {
+                text: text,
+                completed: false,
+                category: category,
+                createdAt: Date.now()
+            }).catch(err => showError("Artikel konnte nicht hinzugefügt werden: " + err.message));
+
+            input.value = '';
+            input.focus();
+        };
+
+        window.toggleItem = function(itemId) {
+            const list = allListsData[currentListId];
+            if (!list?.items?.[itemId]) return;
+
+            const itemRef = ref(db, `lists/${currentListId}/items/${itemId}`);
+            update(itemRef, { completed: !list.items[itemId].completed })
+                .catch(err => showError("Status konnte nicht geändert werden: " + err.message));
+        };
+
+        window.deleteItem = function(itemId) {
+            remove(ref(db, `lists/${currentListId}/items/${itemId}`))
+                .catch(err => showError("Artikel konnte nicht gelöscht werden: " + err.message));
+        };
+
+        window.clearCompleted = function() {
+            const list = allListsData[currentListId];
+            if (!list?.items) return;
+
+            Object.entries(list.items).forEach(([id, item]) => {
+                if (item.completed) {
+                    remove(ref(db, `lists/${currentListId}/items/${id}`));
+                }
+            });
+            showToast('🗑️ Erledigte entfernt');
+        };
+
+        window.deleteList = function(listId) {
+            const listName = allListsData[listId]?.name || 'Liste';
+            if (confirm(`"${listName}" für ALLE löschen?`)) {
+                remove(ref(db, `lists/${listId}`));
+            }
+        };
+
+        window.quickCreateList = function(icon, name) {
+            const newListRef = push(ref(db, 'lists'));
+            set(newListRef, {
+                name: name,
+                icon: icon,
+                createdAt: Date.now()
+            }).then(() => {
+                currentListId = newListRef.key;
+                localStorage.setItem('currentListId', currentListId);
+                closeNewListModal();
+                showToast(`✅ "${icon} ${name}" erstellt`);
+            }).catch(err => showError("Liste konnte nicht erstellt werden: " + err.message));
+        };
+
+        window.createCustomList = function() {
+            const name = document.getElementById('newListName').value.trim();
+            if (!name) { showToast('❌ Name eingeben!'); return; }
+            quickCreateList('📋', name);
+        };
+
+        // ==========================================
+        // HELFER
+        // ==========================================
+        const categories = {
+            obst: ['apfel', 'banane', 'orange', 'trauben', 'erdbeeren', 'birne', 'kiwi', 'mango', 'melone'],
+            gemüse: ['tomaten', 'gurke', 'karotten', 'brokkoli', 'paprika', 'zwiebeln', 'knoblauch', 'salat', 'spinat', 'kartoffeln'],
+            milch: ['milch', 'käse', 'joghurt', 'butter', 'sahne', 'quark', 'eier'],
+            fleisch: ['hähnchen', 'rind', 'schwein', 'hack', 'wurst', 'schinken', 'fisch', 'schnitzel']
+        };
+
+        function detectCategory(itemName) {
+            const lower = itemName.toLowerCase();
+            for (const [cat, keywords] of Object.entries(categories)) {
+                if (keywords.some(keyword => lower.includes(keyword))) return cat;
+            }
+            return 'sonstiges';
+        }
+
+        function getCategoryEmoji(cat) {
+            return { obst: '🍎', gemüse: '🥦', milch: '🥛', fleisch: '🥩', sonstiges: '📦' }[cat] || '📦';
+        }
+
+        function updateStats(total, completed) {
+            document.getElementById('totalItems').textContent = total;
+            document.getElementById('completedItems').textContent = completed;
+            document.getElementById('remainingItems').textContent = total - completed;
+            document.getElementById('itemCount').textContent = `${total} Artikel`;
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        window.showToast = function(msg) {
+            const toast = document.getElementById('toast');
+            toast.textContent = msg;
+            toast.classList.add('show');
+            setTimeout(() => toast.classList.remove('show'), 2500);
+        };
+
+        // Event Listener
+        document.getElementById('itemInput').addEventListener('keypress', (e) => { 
+            if (e.key === 'Enter') addItem(); 
+        });
+        
+        document.querySelectorAll('.category-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                currentCategory = btn.dataset.category;
+                document.querySelectorAll('.category-btn').forEach(b => b.classList.toggle('active', b === btn));
+                renderItems();
+            });
+        });
+
+        // Modal
+        window.openNewListModal = () => document.getElementById('newListModal').classList.add('active');
+        window.closeNewListModal = () => {
+            document.getElementById('newListModal').classList.remove('active');
+            document.getElementById('newListName').value = '';
+        };
+        
+        document.getElementById('newListModal').addEventListener('click', (e) => {
+            if (e.target.classList.contains('modal-overlay')) closeNewListModal();
+        });
+
+        document.getElementById('newListName').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') createCustomList();
+        });
+    </script>
+</body>
+
+</html>
